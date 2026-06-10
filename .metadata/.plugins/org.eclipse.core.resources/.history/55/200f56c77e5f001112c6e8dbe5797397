@@ -1,0 +1,119 @@
+package view.compras;
+import view.Principal;
+import view.sistema.*;
+
+import view.suporte.*;
+
+import java.sql.Date;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import model.Pedido;
+
+public class TelaAddPedido {
+
+    private ComboBox<String> cbStatus;
+
+    public Scene getScene() {
+        VBox root = new VBox(40);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("NOVO PEDIDO");
+        lblTitulo.setFont(Font.font("Segoe UI", 18));
+        lblTitulo.setTextFill(Color.web("#888888"));
+
+        VBox form = new VBox(20);
+        form.setMaxWidth(300);
+        form.setAlignment(Pos.CENTER);
+
+        cbStatus = new ComboBox<>();
+        cbStatus.setPromptText("SELECIONE O STATUS");
+        cbStatus.getItems().addAll("pendente", "confirmado", "entregue");
+        cbStatus.setPrefWidth(300);
+        cbStatus.setPrefHeight(35);
+        cbStatus.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(cbStatus));
+        cbStatus.setOnMouseExited(e -> AnimacaoUtils.hoverOut(cbStatus));
+
+        Button btnAdicionar = new Button("CRIAR PEDIDO");
+        btnAdicionar.setMaxWidth(Double.MAX_VALUE);
+        btnAdicionar.setPrefHeight(35);
+        btnAdicionar.getStyleClass().add("btn-default");
+        btnAdicionar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnAdicionar));
+        btnAdicionar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnAdicionar));
+        btnAdicionar.setOnAction(e -> handlePedido(form));
+
+        Button btnVoltar = new Button("VOLTAR");
+        btnVoltar.setMaxWidth(Double.MAX_VALUE);
+        btnVoltar.setPrefHeight(35);
+        btnVoltar.getStyleClass().add("btn-default");
+        btnVoltar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnVoltar));
+        btnVoltar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnVoltar));
+        btnVoltar.setOnAction(e -> Principal.mudarTela(new TelaMenuAdd().getScene()));
+
+        form.getChildren().addAll(cbStatus, btnAdicionar, btnVoltar);
+        root.getChildren().addAll(lblTitulo, form);
+
+        Scene scene = new Scene(root, 800, 600);
+        scene.getStylesheets().add(getClass().getResource("/view/styles.css").toExternalForm());
+        return scene;
+    }
+
+    private void handlePedido(VBox form) {
+        if (cbStatus.getValue() != null) {
+            String v = cbStatus.getValue();
+            String status = "P";
+            if("confirmado".equals(v)) status = "C";
+            else if("entregue".equals(v)) status = "E";
+            
+            java.sql.Date dataAtual = new java.sql.Date(System.currentTimeMillis());
+            
+            Pedido p = new Pedido(0, status, dataAtual);
+            Principal.mudarTela(new TelaAddDetalhePedido(p).getScene());
+        } else {
+            AnimacaoUtils.shakeError(form);
+        }
+    }
+}
+
+/*
+======================================================================
+DOCUMENTAÃ‡ÃƒO DETALHADA (Linha a Linha)
+======================================================================
+
+Linha 1: `package view;` -> View é view.
+Linha 3 a 13: Imports marotos do FX, a nossa classe Pedido, e o bom e velho `java.sql.Date` pra pegar o dia de hoje.
+
+Linha 15: `public class TelaAddPedido {` -> Classe da tela.
+Linha 17: `private ComboBox<String> cbStatus;` -> Como o Pedido no banco só precisa de Status e Data (e a data a gente pega automático do PC), a única coisa que o usuário preenche na tela é o Status do pedido. Entendeu a lógica?
+
+Linha 19: `public Scene getScene() {` -> Inicia o método de desenhar a tela.
+Linha 20 a 27: Faz aquele VBox raiz centralizado, fundo preto, com o Título "NOVO PEDIDO".
+Linha 29 a 31: VBox formzinho apertado de 300px pra ficar bonitinho.
+
+Linha 33 a 39: Instancia o nosso ComboBox.
+`cbStatus.getItems().addAll("pendente", "confirmado", "entregue");` -> Enche as opções!
+
+Linha 41 a 47: O Botão de "CRIAR PEDIDO". Tem a classe CSS padrão, hover e quando clica ele chama o `handlePedido`.
+Linha 49 a 55: O Botão de Voltar.
+
+Linha 57 a 62: Coloca tudo na forma, assa a cena 800x600 com o styles.css e devolve pro cliente.
+
+Linha 65: `private void handlePedido(VBox form) {` -> O que acontece quando aperta CRIAR PEDIDO?
+Linha 66: Se ele escolheu algum status na caixinha...
+Linha 67 a 70: A gente lê o que ele escolheu em String e converte pra 'P', 'C' ou 'E' (que é como a gente salva no banco, lembra?).
+Linha 72: `java.sql.Date dataAtual = new java.sql.Date(System.currentTimeMillis());` -> Genial! Pega o relógio do computador naquele exato milissegundo e converte pro formato Data do banco de dados.
+
+Linha 74: `Pedido p = new Pedido(0, status, dataAtual);` -> Monta o objeto na memória! E não insere no banco AINDA! Por quê? Porque um pedido vazio não serve pra nada!
+Linha 75: `Principal.mudarTela(new TelaAddDetalhePedido(p).getScene());` -> A grande jogada: a gente pega esse objeto "p" e PASSA ELE VIVO E EM MEMÃ“RIA lá pra dentro daquela tela gigante de Junção (`TelaAddDetalhePedido`)! Ele vai ficar salvo lá até a pessoa escolher os itens!
+
+Linha 76 a 78: Se ele clicou sem escolher status, treme a tela.
+Linha 80: `}` -> Fim da classe!
+*/

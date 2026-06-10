@@ -1,0 +1,116 @@
+package view.estoque;
+import view.Principal;
+import view.sistema.*;
+
+import view.suporte.*;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+
+public class TelaAddCategoria {
+
+    private TextField tfAddCategoria;
+
+    public Scene getScene() {
+        VBox root = new VBox(40);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("CATEGORIA");
+        lblTitulo.setFont(Font.font("Segoe UI", 18));
+        lblTitulo.setTextFill(Color.web("#888888"));
+
+        VBox form = new VBox(20);
+        form.setMaxWidth(300);
+        form.setAlignment(Pos.CENTER);
+
+        tfAddCategoria = new TextField();
+        tfAddCategoria.setPromptText("NOME DA CATEGORIA");
+        tfAddCategoria.setPrefHeight(35);
+
+        Button btnAdicionar = new Button("ADICIONAR");
+        btnAdicionar.setMaxWidth(Double.MAX_VALUE);
+        btnAdicionar.setPrefHeight(35);
+        btnAdicionar.getStyleClass().add("btn-default");
+        btnAdicionar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnAdicionar));
+        btnAdicionar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnAdicionar));
+        btnAdicionar.setOnAction(e -> handleCategoria(form));
+
+        Button btnVoltar = new Button("VOLTAR");
+        btnVoltar.setMaxWidth(Double.MAX_VALUE);
+        btnVoltar.setPrefHeight(35);
+        btnVoltar.getStyleClass().add("btn-default");
+        btnVoltar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnVoltar));
+        btnVoltar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnVoltar));
+        btnVoltar.setOnAction(e -> Principal.mudarTela(new TelaMenuAdd().getScene()));
+
+        form.getChildren().addAll(tfAddCategoria, btnAdicionar, btnVoltar);
+        root.getChildren().addAll(lblTitulo, form);
+
+        Scene scene = new Scene(root, 800, 600);
+        scene.getStylesheets().add(getClass().getResource("/view/styles.css").toExternalForm());
+        return scene;
+    }
+
+    private void handleCategoria(VBox form) {
+        if (!tfAddCategoria.getText().trim().isEmpty()) {
+            model.Categoria c = new model.Categoria(0, tfAddCategoria.getText().trim());
+            new controller.categoriaController(c).salvarcategoria();
+            
+            tfAddCategoria.clear();
+        } else {
+            AnimacaoUtils.shakeError(form);
+        }
+    }
+}
+
+/*
+======================================================================
+DOCUMENTAÃ‡ÃƒO DETALHADA (Linha a Linha)
+======================================================================
+
+Linha 1: `package view;` -> Camada view.
+Linhas 3 a 11: Todos os imports do JavaFX pra botões, textos, layouts, etc.
+
+Linha 13: `public class TelaAddCategoria {` -> A classe da tela.
+Linha 15: `private TextField tfAddCategoria;` -> O campo onde o cara vai digitar o nome da categoria. Fica declarado aqui em cima pra gente poder pegar o texto dele depois em outros métodos.
+
+Linha 17: `public Scene getScene() {` -> O método que a Principal vai chamar pra pegar a tela desenhada.
+Linha 18: `VBox root = new VBox(40);` -> O contêiner principal da tela. É um VBox (vertical) que coloca um espaço de 40px entre as coisas.
+Linha 19 a 21: A gente centraliza o VBox, dá um respiro (padding) e joga a cor de fundo pretona que a gente gosta.
+
+Linha 23 a 25: A gente cria um rótulo (Label) com o título "CATEGORIA", tamanho 18, cor cinza. Fica lá no topo da tela.
+
+Linha 27 a 29: `VBox form = new VBox(20);` -> A gente cria um segundo contêiner vertical só pro formulário em si (campo e botões), com 20px de espaço entre eles e limite de largura (300px) pra não ficar esticadão na tela toda.
+
+Linha 31 a 34: A gente cria o campo de texto (TextField). Coloca o "prompt" (texto cinza de fundo), ajusta a altura e taca um CSS monstro nele pra ele ter só aquela linhazinha embaixo, estilo Material Design escuro.
+
+Linha 36 a 42: O botão de Adicionar! A gente cria, estica pra caber na largura, bota a classe do CSS (`btn-default`), pendura nossas animações de hover e, no clique (`setOnAction`), manda ele chamar o método `handleCategoria` passando o form.
+
+Linha 44 a 50: O botão de Voltar! Igualzinho o outro, mas no clique a gente chama `Principal.mudarTela` passando a `TelaMenuAdd` de volta.
+
+Linha 52: `form.getChildren().addAll(...)` -> Joga o campo de texto e os botões dentro do VBox do formulário.
+Linha 53: `root.getChildren().addAll(...)` -> Joga o título e o formulário dentro do VBox pai de todos.
+
+Linha 55 e 56: Cria a cena de fato (800x600) passando o nosso "root", e anexa o arquivo de CSS do projeto.
+Linha 57: `return scene;` -> Devolve o pacote fechado!
+
+Linha 60: `private void handleCategoria(VBox form) {` -> O que acontece quando o cara clica em Adicionar.
+Linha 61: `if (!tfAddCategoria.getText().trim().isEmpty()) {` -> Se ele não digitou só espaços vazios...
+Linha 62: `model.Categoria c = new model.Categoria(0, tfAddCategoria.getText().trim());` -> Cria um model de categoria com o nome que ele digitou.
+Linha 63: `new controller.categoriaController(c).salvarcategoria();` -> Pede pro Controller salvar isso no banco.
+Linha 65: `tfAddCategoria.clear();` -> Limpa a caixa de texto pra ele poder cadastrar outro.
+Linha 66: `} else {` -> Mas se ele tentou salvar vazio...
+Linha 67: `AnimacaoUtils.shakeError(form);` -> A gente balança o formulário inteiro avisando que deu erro e não salva nada!
+Linha 69: `}` -> Fim do método de clique.
+Linha 70: `}` -> Fim da tela de adicionar categoria.
+*/
+

@@ -1,0 +1,88 @@
+package view;
+import view.sistema.*;
+
+import view.suporte.*;
+
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.application.Application;
+
+public class Principal extends Application {
+
+    private static Stage primaryStage;
+
+    @Override
+    public void start(Stage stage) {
+        primaryStage = stage;
+        
+        TelaMenu telaMenu = new TelaMenu();
+        Scene scene = telaMenu.getScene();
+        
+        // Configura a janela
+        stage.setTitle("Sistema de Estoque - Rangão");
+        try {
+            stage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/view/icons/app-icon.png")));
+        } catch (Exception e) {
+            System.err.println("Aviso: Não foi possível carregar o ícone do aplicativo.");
+        }
+        stage.setScene(scene);
+        stage.setResizable(false);
+        stage.show();
+    }
+
+    public static Stage getPrimaryStage() {
+        return primaryStage;
+    }
+
+    public static void mudarTela(Scene scene) {
+        if (primaryStage != null) {
+            scene.setFill(javafx.scene.paint.Color.web("#121212"));
+            
+            // seta opacity 0 antes do setScene pra evitar o glitch de 1 frame
+            scene.getRoot().setOpacity(0);
+            scene.getRoot().setTranslateY(15);
+            
+            primaryStage.setScene(scene);
+            primaryStage.centerOnScreen();
+            
+            AnimacaoUtils.fadeSlideUp(scene.getRoot(), 400, 15);
+        }
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+
+/*
+======================================================================
+DOCUMENTACAO DETALHADA (Linha a Linha)
+======================================================================
+
+Linha 1: `package view;` -> Como ela é a base da interface, fica no pacote view.
+Linha 3 a 5: Importa Scene (cenário), Stage (o palco/janela) e Application (o motor do JavaFX).
+
+Linha 7: `public class Principal extends Application {` -> A classe herda de Application, que é o padrão do FX.
+Linha 9: `private static Stage primaryStage;` -> O nosso palco principal, guardado numa variável estática pra gente acessar de qualquer lugar do sistema (muito útil pra mudar de tela!).
+
+Linha 11: `@Override` -> Sobrescrevendo o método start do FX.
+Linha 12: `public void start(Stage stage) {` -> O JavaFX chama isso aqui sozinho quando a gente dá play.
+Linha 13: `primaryStage = stage;` -> Salva o palco que o FX nos deu lá na nossa variável estática.
+Linha 15: `TelaMenu telaMenu = new TelaMenu();` -> Instancia a nossa tela de menu principal (ela é a primeira tela que a pessoa vê).
+Linha 16: `Scene scene = telaMenu.getScene();` -> Pede pra TelaMenu montar o cenário dela e devolve pra gente.
+
+Linha 18 a 22: A gente pega o palco, bota um título, coloca o cenário lá dentro, bloqueia o redimensionamento pra não quebrar nosso layout e dá o comando `show()` pra janela pipocar na tela do usuário.
+
+Linha 25 a 27: `getPrimaryStage()` -> Um getter estático caso alguém precise saber onde o aplicativo tá rodando (a gente usa isso no AlertUtils pra dar efeito na tela toda).
+
+Linha 29: `public static void mudarTela(Scene scene) {` -> Esse método é genial! Em vez de cada tela ter que se virar pra abrir outra janela, a gente chama o `Principal.mudarTela(novaTela)` e ele resolve tudo na mesma janela, igual um aplicativo moderno.
+Linha 30: `if (primaryStage != null) {` -> Se a janela já existe...
+Linha 31: Bota um fundo escuro nela pra não piscar branco.
+Linha 33 a 35: Antes de colocar a cena nova de fato, a gente deixa ela invisível (opacity 0) e um pouco mais pra baixo (translateY 15).
+Linha 37 e 38: Coloca a cena nova no palco e centraliza.
+Linha 40: `AnimacaoUtils.fadeSlideUp(scene.getRoot(), 400, 15);` -> Chama nossa transição de FadeUp de 400ms. O resultado é aquela mudança de tela super suave!
+
+Linha 44: `public static void main(String[] args) {` -> O verdadeiro começo do código Java.
+Linha 45: `launch(args);` -> Acorda o JavaFX e passa a bola pra ele (que vai chamar o `start`).
+Linha 47: `}` -> Fim da classe!
+*/

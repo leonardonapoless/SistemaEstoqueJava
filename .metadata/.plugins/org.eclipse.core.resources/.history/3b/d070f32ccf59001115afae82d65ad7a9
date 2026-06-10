@@ -1,0 +1,58 @@
+package view;
+
+import view.TelaProdutos;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+
+public class TelaMenu {
+
+    public Scene getScene() {
+        VBox root = new VBox(50);
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("MENU");
+        lblTitulo.setFont(Font.font("Segoe UI", 20));
+        lblTitulo.setTextFill(Color.web("#888888"));
+
+        VBox menuBox = new VBox(15);
+        menuBox.setAlignment(Pos.CENTER);
+        menuBox.setMaxWidth(200);
+
+        Button btnAdd = criarBotao("Adicionar");
+        btnAdd.setOnAction(e -> Principal.mudarTela(new TelaMenuAdd().getScene()));
+//        Button btnProdutos = criarBotao("PRODUTOS");
+//        btnProdutos.setOnAction(e -> Principal.mudarTela(new TelaProdutos().getScene()));
+
+        Button btnConsultar = criarBotao("Consultar");
+        btnConsultar.setOnAction(e -> Principal.mudarTela(new TelaConsulta().getScene()));
+     
+
+        Button btnSair = criarBotao("SAIR");
+        btnSair.setOnAction(e -> System.exit(0));
+
+        menuBox.getChildren().addAll(btnAdd, btnConsultar, btnSair);
+        root.getChildren().addAll(lblTitulo, menuBox);
+
+        return new Scene(root, 800, 600);
+    }
+
+    private Button criarBotao(String texto) {
+        Button btn = new Button(texto);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        btn.setPrefHeight(40);
+        btn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #333333; -fx-border-radius: 2; -fx-cursor: hand;");
+        
+        btn.setOnMouseEntered(e -> btn.setStyle("-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #555555; -fx-border-radius: 2; -fx-cursor: hand;"));
+        btn.setOnMouseExited(e -> btn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #333333; -fx-border-radius: 2; -fx-cursor: hand;"));
+        
+        return btn;
+    }
+}
+

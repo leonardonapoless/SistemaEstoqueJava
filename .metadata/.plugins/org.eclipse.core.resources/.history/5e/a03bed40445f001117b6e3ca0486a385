@@ -1,0 +1,67 @@
+package model;
+
+public class Fornecedor {
+	private int id_Fornecedor;
+	private String nomeFornecedor;
+
+
+//Construtor 	
+	public Fornecedor( String nomeFornecedor) {
+		super();
+		setNomeFornecedor(nomeFornecedor);
+	}
+
+
+//Gets and sets 
+	public int getId_Fornecedor() {
+		return id_Fornecedor;
+	}
+
+	public void setId_Fornecedor(int id_Fornecedor) {
+		this.id_Fornecedor = id_Fornecedor;
+	}
+
+	public String getNomeFornecedor() {
+		return nomeFornecedor;
+	}
+
+	public void setNomeFornecedor(String nomeFornecedor) {
+		this.nomeFornecedor = nomeFornecedor;
+	}
+
+	@Override
+	public String toString() {
+		return this.nomeFornecedor;
+	}
+}
+
+/*
+======================================================================
+DOCUMENTAÇÃO DETALHADA (Linha a Linha)
+======================================================================
+Olha a gente de novo! Dessa vez vamos esmiuçar a classe Fornecedor, que guarda quem entrega a comida pra gente.
+
+Linha 1: `package model;` -> A gente coloca esse arquivo no pacote model, a pasta dos moldes.
+
+Linha 3: `public class Fornecedor {` -> Criamos a planta da classe Fornecedor, pública pra todo mundo poder acessar e criar novos fornecedores.
+
+Linha 4: `private int id_Fornecedor;` -> Essa é a nossa primeira gavetinha (private, pra ninguém mexer de fora) que guarda o código do fornecedor no banco de dados.
+Linha 5: `private String nomeFornecedor;` -> E essa gavetinha guarda o nome do fornecedor (tipo "Sadia", "Coca-Cola"), em formato de texto (String).
+
+Linha 8: `//Construtor` -> Aquele lembretezinho básico.
+Linha 9: `public Fornecedor( String nomeFornecedor) {` -> O construtor. É aqui que a gente "chama" pra criar um fornecedor novo, passando só o nome.
+Linha 10: `super();` -> Isso chama o construtor da classe "mãe" primordial de todos os objetos do Java (a classe Object). É gerado automaticamente às vezes, não muda muita coisa pra gente.
+Linha 11: `setNomeFornecedor(nomeFornecedor);` -> Ao invés de tacar direto na variável (`this.nome = nome`), a gente usou o método "setter" pra guardar o nome. É uma prática bacana de segurança.
+Linha 12: `}` -> Fechou o construtor.
+
+Linha 15: `//Gets and sets` -> Mais um comentário.
+
+Linhas 16 a 30: Os Getters e Setters básicos que a gente já decorou. O `getId_Fornecedor` pega o ID, o `setId_Fornecedor` muda o ID. O `getNomeFornecedor` pega o nome, e o `setNomeFornecedor` altera o nome. Tudo funcionando como portinhas pras nossas variáveis privadas.
+
+Linha 32: `@Override` -> Etiqueta pro Java dizendo "vou trocar um método padrão".
+Linha 33: `public String toString() {` -> O método que transforma nosso objeto Fornecedor em um texto puro quando a gente tenta imprimir ou mostrar num ComboBox.
+Linha 34: `return this.nomeFornecedor;` -> Em vez do código maluco do Java, a gente fala pra ele exibir o nome do fornecedor lindão.
+Linha 35: `}` -> Fechou o toString().
+Linha 36: `}` -> Fechamos a classe. Acabou o fornecedor!
+*/
+

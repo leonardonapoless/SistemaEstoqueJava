@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <!-- Contorno branco externo -->
+  <path d="M 33 76 L 33 24 h 18 a 16 16 0 0 1 0 32 h -18 M 45 56 L 65 76" 
+        fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Espaço intermediário (vazado com a cor de fundo) -->
+  <path d="M 33 76 L 33 24 h 18 a 16 16 0 0 1 0 32 h -18 M 45 56 L 65 76" 
+        fill="none" stroke="#121212" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Linha branca central (miolo) -->
+  <path d="M 33 76 L 33 24 h 18 a 16 16 0 0 1 0 32 h -18 M 45 56 L 65 76" 
+        fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

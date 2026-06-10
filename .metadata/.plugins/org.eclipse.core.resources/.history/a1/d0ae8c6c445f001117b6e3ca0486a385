@@ -1,0 +1,92 @@
+package model;
+
+import java.sql.Date;
+
+public class DetalhePedido extends Pedido {
+	
+
+	private int id_ProdutoDT;
+	private int id_PedidosDT;
+	private int quant_pedido;
+	private double prec_atual;
+	
+	private int id_fornecedor;
+	
+	//construtor
+	public DetalhePedido(int id_Pedidos, char status_Pedido, Date data_Pedido, int id_ProdutoDT, int id_PedidosDT,
+			int quant_pedido, double prec_atual, int id_fornecedor) {
+		super(id_Pedidos, status_Pedido, data_Pedido);
+		this.id_ProdutoDT = id_ProdutoDT;
+		this.id_PedidosDT = id_PedidosDT;
+		this.quant_pedido = quant_pedido;
+		this.prec_atual = prec_atual;
+		this.id_fornecedor = id_fornecedor;
+	}
+	
+	public int getId_fornecedor() {
+		return id_fornecedor;
+	}
+
+	public void setId_fornecedor(int id_fornecedor) {
+		this.id_fornecedor = id_fornecedor;
+	}
+
+	public int getId_ProdutoDT() {
+		return id_ProdutoDT;
+	}
+
+	public void setId_ProdutoDT(int id_ProdutoDT) {
+		this.id_ProdutoDT = id_ProdutoDT;
+	}
+
+	public int getId_PedidosDT() {
+		return id_PedidosDT;
+	}
+
+	public void setId_PedidosDT(int id_PedidosDT) {
+		this.id_PedidosDT = id_PedidosDT;
+	}
+
+	public int getQuant_pedido() {
+		return quant_pedido;
+	}
+
+	public void setQuant_pedido(int quant_pedido) {
+		this.quant_pedido = quant_pedido;
+	}
+
+	public double getPrec_atual() {
+		return prec_atual;
+	}
+
+	public void setPrec_atual(double prec_atual) {
+		this.prec_atual = prec_atual;
+	}
+}
+
+/*
+======================================================================
+DOCUMENTAÇÃO DETALHADA (Linha a Linha)
+======================================================================
+Bora destrinchar a classe DetalhePedido, que guarda as informações de cada item dentro de um pedido!
+
+Linha 1: `package model;` -> Mora no pacote model, junto com os outros moldes.
+Linha 3: `import java.sql.Date;` -> A gente precisa importar o Date do SQL pra poder lidar com as datas de pedido que vêm do banco.
+
+Linha 5: `public class DetalhePedido extends Pedido {` -> Aqui tem um negócio legal chamado Herança ("extends"). A gente tá dizendo que um DetalhePedido É UM Pedido, então ele herda todas as coisas que o Pedido já tem (como data, status, etc).
+
+Linha 8: `private int id_ProdutoDT;` -> Gavetinha pra guardar o ID do produto que a gente tá comprando nesse detalhe.
+Linha 9: `private int id_PedidosDT;` -> Gavetinha pro ID do pedido ao qual esse item pertence.
+Linha 10: `private int quant_pedido;` -> Aqui a gente guarda quantos itens desse produto a gente comprou.
+Linha 11: `private double prec_atual;` -> O preço que a gente pagou no momento da compra (pra caso o preço mude no futuro, o recibo não alterar).
+Linha 13: `private int id_fornecedor;` -> E o fornecedor do qual a gente pegou esse produto.
+
+Linha 15: `//construtor` -> Aquele comentário amigo.
+Linha 16-17: `public DetalhePedido(...) {` -> O construtor gigantesco! Ele pede todas as informações do Pedido pai (ID, status, data) e também as informações exclusivas desse detalhe (produto, quantidade, preço).
+Linha 18: `super(id_Pedidos, status_Pedido, data_Pedido);` -> Essa linha é muito importante. A palavra "super" chama o construtor da classe Pai (a classe Pedido). Ou seja, a gente passa os dados de pedido pra classe pai resolver.
+Linha 19 a 23: `this. ... = ...;` -> Aqui a gente tá pegando os parâmetros e guardando nas nossas gavetinhas privadas dessa classe.
+Linha 24: `}` -> Fim do construtor.
+
+Linhas 26 a 64: Aqui a gente tem os famosos Getters e Setters! Cada um pega o valor de uma gavetinha (`return variavel`) ou atualiza o valor da gavetinha (`this.variavel = novoValor`). Como a gente já explicou na Categoria, é tudo o mesmo esquema: portinha pública pra acessar variável secreta.
+Linha 65: `}` -> Fechamos a classe. Fim do DetalhePedido!
+*/

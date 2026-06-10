@@ -1,0 +1,211 @@
+package view.estoque;
+import view.Principal;
+import view.sistema.*;
+
+import view.suporte.*;
+
+import controller.ProdutoController;
+import dao.categoriaDAO;
+import dao.fornecedorDAO;
+import java.sql.SQLException;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import model.Categoria;
+import model.Conexao;
+import model.Fornecedor;
+import model.Produto;
+
+public class TelaAddProduto {
+
+    private TextField tfAddProduto;
+    private ComboBox<Fornecedor> cbFornecedor;
+    private TextField tfQuantidade;
+    private TextField tfValorUnitario;
+    private ComboBox<Categoria> cbCategoria;
+
+    public Scene getScene() {
+        VBox root = new VBox(30);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(30));
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("PRODUTO");
+        lblTitulo.setFont(Font.font("Segoe UI", 18));
+        lblTitulo.setTextFill(Color.web("#888888"));
+
+        VBox form = new VBox(15);
+        form.setMaxWidth(300);
+        form.setAlignment(Pos.CENTER);
+        
+        tfAddProduto = new TextField();
+        tfAddProduto.setPromptText("NOME DO PRODUTO");
+        tfAddProduto.setPrefHeight(35);
+        tfAddProduto.setStyle(getEstiloCampo());
+
+        cbFornecedor = new ComboBox<>();
+        cbFornecedor.setPromptText("SELECIONE O FORNECEDOR");
+        cbFornecedor.setPrefWidth(300);
+        cbFornecedor.setPrefHeight(35);
+        cbFornecedor.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(cbFornecedor));
+        cbFornecedor.setOnMouseExited(e -> AnimacaoUtils.hoverOut(cbFornecedor));
+        
+        tfQuantidade = new TextField();
+        tfQuantidade.setPromptText("QUANTIDADE INICIAL");
+        tfQuantidade.setPrefHeight(35);
+        tfQuantidade.setStyle(getEstiloCampo());
+
+        tfValorUnitario = new TextField();
+        tfValorUnitario.setPromptText("VALOR UNITARIO (R$)");
+        tfValorUnitario.setPrefHeight(35);
+        tfValorUnitario.setStyle(getEstiloCampo());
+        
+        cbCategoria = new ComboBox<>();
+        cbCategoria.setPromptText("SELECIONE A CATEGORIA");
+        cbCategoria.setPrefWidth(300);
+        cbCategoria.setPrefHeight(35);
+        cbCategoria.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(cbCategoria));
+        cbCategoria.setOnMouseExited(e -> AnimacaoUtils.hoverOut(cbCategoria));
+        
+        carregarListas();
+
+        Button btnAdicionar = new Button("ADICIONAR");
+        btnAdicionar.setMaxWidth(Double.MAX_VALUE);
+        btnAdicionar.setPrefHeight(35);
+        btnAdicionar.getStyleClass().add("btn-default");
+        btnAdicionar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnAdicionar));
+        btnAdicionar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnAdicionar));
+        btnAdicionar.setOnAction(e -> handleAdicionarProduto(form));
+
+        Button btnVoltar = new Button("VOLTAR");
+        btnVoltar.setMaxWidth(Double.MAX_VALUE);
+        btnVoltar.setPrefHeight(35);
+        btnVoltar.getStyleClass().add("btn-default");
+        btnVoltar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnVoltar));
+        btnVoltar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnVoltar));
+        btnVoltar.setOnAction(e -> Principal.mudarTela(new TelaMenuAdd().getScene()));
+
+        form.getChildren().addAll(tfAddProduto, cbFornecedor, tfQuantidade, tfValorUnitario, cbCategoria, btnAdicionar, btnVoltar);
+        root.getChildren().addAll(lblTitulo, form);
+
+        Scene scene = new Scene(root, 800, 600);
+        scene.getStylesheets().add(getClass().getResource("/view/styles.css").toExternalForm());
+        return scene;
+    }
+    
+    private void carregarListas() {
+        try {
+            Conexao.conectar();
+            fornecedorDAO fDao = new fornecedorDAO(Conexao.conexao);
+            categoriaDAO cDao = new categoriaDAO(Conexao.conexao);
+            
+            cbFornecedor.getItems().addAll(fDao.listarTodos());
+            cbCategoria.getItems().addAll(cDao.listarTodos());
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        } finally {
+            Conexao.desconectar();
+        }
+    }
+    
+    private String getEstiloCampo() {
+        return "";
+    }
+
+    private void handleAdicionarProduto(VBox form) {
+        try {
+            if (!tfAddProduto.getText().trim().isEmpty() &&
+                cbFornecedor.getValue() != null &&
+                !tfQuantidade.getText().trim().isEmpty() &&
+                !tfValorUnitario.getText().trim().isEmpty() &&
+                cbCategoria.getValue() != null) {
+                
+                String nome = tfAddProduto.getText().trim();
+                int idFornecedor = cbFornecedor.getValue().getId_Fornecedor();
+                int quantidade = Integer.parseInt(tfQuantidade.getText().trim());
+                float valorUnitario = Float.parseFloat(tfValorUnitario.getText().trim());
+                int idCategoria = cbCategoria.getValue().getId_Categoria();
+                
+                Produto p = new Produto(0, nome, idFornecedor, quantidade, valorUnitario, idCategoria);
+                ProdutoController controller = new ProdutoController(p);
+                controller.salvar();
+
+                tfAddProduto.clear();
+                tfQuantidade.clear();
+                tfValorUnitario.clear();
+                cbFornecedor.setValue(null);
+                cbCategoria.setValue(null);
+            } else {
+                AnimacaoUtils.shakeError(form);
+                Alert alert = AlertUtils.criarAlerta(Alert.AlertType.WARNING);
+                alert.setContentText("Por favor, preencha todos os campos e selecione os itens!");
+                alert.show();
+            }
+        } catch (NumberFormatException ex) {
+            AnimacaoUtils.shakeError(form);
+            Alert alert = AlertUtils.criarAlerta(Alert.AlertType.ERROR);
+            alert.setContentText("Por favor, digite numeros validos para quantidade e valor!");
+            alert.show();
+        }
+    }
+}
+
+/*
+======================================================================
+DOCUMENTAÃ‡ÃƒO DETALHADA (Linha a Linha)
+======================================================================
+
+Linhas 1 a 21: Pacotão de imports, englobando tudo que é Model, DAO e Controller que vamos usar (porque Produto depende de Fornecedor e Categoria!).
+
+Linha 23: `public class TelaAddProduto {` -> Declara a classe.
+Linhas 25 a 29: Nossas variáveis globais pra pegar o que o usuário digita:
+- Nome do produto (TextField)
+- Fornecedor (ComboBox tipado com nossa classe `Fornecedor`)
+- Quantidade (TextField)
+- Valor unitário (TextField)
+- Categoria (ComboBox tipado com `Categoria`)
+
+Linha 31: `public Scene getScene() {` -> Bora pintar a tela.
+Linhas 32 a 39: Raiz VBox, fundo 121212, padding 30, titulo "PRODUTO". O de sempre.
+
+Linha 41 a 43: Cria o VBox do Form.
+Linha 45 a 48: Cria o campo de Nome. Repara no `getEstiloCampo()` ali? Como a gente tem muito campo nessa tela, eu criei um método pra não ficar repetindo aquela tripa de CSS em cada textfield!
+Linha 50 a 55: O ComboBox do Fornecedor. A gente tem que preencher ele depois.
+Linha 57 a 60: Campo de Quantidade inicial.
+Linha 62 a 65: Campo de Valor unitário.
+Linha 67 a 72: ComboBox da Categoria. A gente também tem que preencher ele.
+
+Linha 74: `carregarListas();` -> Esse método vai no banco e preenche as duas caixinhas (Fornecedor e Categoria).
+
+Linhas 76 a 90: Os botões ADICIONAR e VOLTAR, configuradinhos com os hovers.
+Linha 92 a 97: Monta a lasanha do formulário, enfia na cena, põe o CSS e joga no return.
+
+Linha 100: `private void carregarListas() {` -> O responsável por buscar no banco pra popular os comboboxes.
+Linha 101 a 104: Conecta no banco, puxa o `fornecedorDAO` e o `categoriaDAO`.
+Linha 106 e 107: Manda eles listarTodos() e joga o resultado (que já vem num formato List bonitinho) direto dentro dos Itens do combobox! É muito prático. (Lembrando que vai aparecer na tela porque a gente sobrescreveu aquele método `toString` lá no Model, lembra? Se não tivesse feito aquilo, ia aparecer um texto bizarro do tipo `model.Fornecedor@4f5a2b`).
+Linha 110 a 112: O finally de sempre pra desconectar.
+
+Linha 115: `private String getEstiloCampo() {` -> Método só pra cuspir aquela String gigante do CSS que tira o fundo e bota bordinha embaixo. Reciclagem de código é tudo!
+
+Linha 119: `private void handleAdicionarProduto(VBox form) {` -> O clique no botão adicionar.
+Linha 120: O try! Porque aqui a gente faz "parse" (transforma texto em número), então pode dar erro se o maluco digitar "batata" no campo de quantidade.
+Linha 121 a 125: Um "if" quilométrico pra garantir que TODOS os campos estão preenchidos e não são vazios ou nulos.
+Linha 127 a 131: Puxa o que foi digitado/selecionado e converte os números com `Integer.parseInt` e `Float.parseFloat`. Se der ruim aqui, o catch te abraça.
+Linha 133: `Produto p = new Produto(0, nome, idFornecedor, quantidade, valorUnitario, idCategoria);` -> Usa o mega construtor do Produto pra empacotar os dados. O ID a gente bota zero porque o banco vai criar.
+Linha 134 e 135: Cria o controller passando esse pacote e manda o método `salvar()`.
+Linha 137 a 141: Zera os campos pro cara poder digitar o próximo sem ter que apagar nada.
+
+Linha 142 a 147: O Else do if gigante: se algum campo tava em branco, ele chacoalha a tela e dá um Alert xingando que faltou campo.
+Linha 148 a 153: O Catch do `NumberFormatException`: Se as letras foram convertidas pra números e deu erro, ele dá um Alert xingando que precisa botar números válidos (sem texto nas quantidades!).
+
+Linha 155: `}` -> E cabÃ´ a tela de produto!
+*/
+

@@ -1,0 +1,86 @@
+package view;
+import model.Pedido;
+import model.Conexao;
+import dao.pedidoDAO;
+import view.TelaProdutos;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+
+public class TelaMenuAdd {
+
+    public Scene getScene() {
+        VBox root = new VBox(50);
+        root.setAlignment(Pos.CENTER);
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("MENU");
+        lblTitulo.setFont(Font.font("Segoe UI", 20));
+        lblTitulo.setTextFill(Color.web("#888888"));
+
+        VBox menuBox = new VBox(15);
+        menuBox.setAlignment(Pos.CENTER);
+        menuBox.setMaxWidth(200);
+      
+        Button btnAddPedido = criarBotao("Adicionar Pedido");
+
+        btnAddPedido.setOnAction(e -> {
+            try {
+                long milis = System.currentTimeMillis();
+                java.sql.Date dataAtual = new java.sql.Date(milis);
+                
+                Pedido novoPedido = new Pedido(0, 'A', dataAtual);
+                
+                Conexao.conectar();
+                pedidoDAO dao = new pedidoDAO(Conexao.conexao);
+
+                novoPedido = dao.inserir(novoPedido);
+                Principal.mudarTela(new TelaAddDetalhePedido(novoPedido).getScene());
+
+            } catch (SQLException ex) {
+                ex.printStackTrace();
+            } finally {
+                Conexao.desconectar();
+            }
+        });
+        
+        Button btnAddProduto = criarBotao("Adicionar Produto");
+        btnAddProduto.setOnAction(e -> Principal.mudarTela(new TelaAddProduto().getScene()));
+
+        Button btnAddFornecedor = criarBotao("Adicionar Fornecedor");
+        btnAddFornecedor.setOnAction(e -> Principal.mudarTela(new TelaAddFornecedor().getScene()));
+        
+        Button btnAddCategoria = criarBotao("Adicionar Categoria");
+        btnAddCategoria.setOnAction(e -> Principal.mudarTela(new TelaAddCategoria().getScene()));
+        
+        Button btnSair = criarBotao("SAIR");
+        btnSair.setOnAction(e -> System.exit(0));
+
+        menuBox.getChildren().addAll(btnAddProduto, btnAddPedido, btnAddFornecedor, btnAddCategoria, btnSair);
+        root.getChildren().addAll(lblTitulo, menuBox);
+
+        return new Scene(root, 800, 600);
+    }
+
+    private Button criarBotao(String texto) {
+        Button btn = new Button(texto);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        btn.setPrefHeight(40);
+        btn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #333333; -fx-border-radius: 2; -fx-cursor: hand;");
+        
+        btn.setOnMouseEntered(e -> btn.setStyle("-fx-background-color: #1e1e1e; -fx-text-fill: white; -fx-border-color: #555555; -fx-border-radius: 2; -fx-cursor: hand;"));
+        btn.setOnMouseExited(e -> btn.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-border-color: #333333; -fx-border-radius: 2; -fx-cursor: hand;"));
+        
+        return btn;
+    }
+}
+

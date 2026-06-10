@@ -1,0 +1,200 @@
+package view.estoque;
+import view.Principal;
+import view.sistema.*;
+
+import view.suporte.*;
+
+import dao.ProdutoDAO;
+import java.sql.SQLException;
+import java.util.List;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import model.Conexao;
+import model.Produto;
+
+public class TelaRelatorio {
+
+    private TableView<Produto> tabela;
+    private ObservableList<Produto> dadosCompletos;
+    private TextField txtBusca;
+    private ComboBox<String> cbEstoque;
+
+    public Scene getScene() {
+        VBox root = new VBox(20);
+        root.setAlignment(Pos.TOP_CENTER);
+        root.setPadding(new Insets(30));
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("RELATÓRIO DE INVENTÁRIO");
+        lblTitulo.setFont(Font.font("Segoe UI", FontWeight.BOLD, 22));
+        lblTitulo.setTextFill(Color.WHITE);
+
+        // Filtros (Requisito da tarefa)
+        HBox filterBox = new HBox(15);
+        filterBox.setAlignment(Pos.CENTER);
+        
+        Label lblBusca = new Label("Buscar Nome:");
+        lblBusca.setTextFill(Color.WHITE);
+        lblBusca.setFont(Font.font("Segoe UI", 14));
+        
+        txtBusca = new TextField();
+        txtBusca.setPromptText("Digite o nome...");
+        txtBusca.setStyle("-fx-background-color: #222; -fx-text-fill: white; -fx-border-color: #444; -fx-border-radius: 4px;");
+        txtBusca.textProperty().addListener((obs, oldVal, newVal) -> aplicarFiltros());
+
+        Label lblEstoque = new Label("Nível de Estoque:");
+        lblEstoque.setTextFill(Color.WHITE);
+        lblEstoque.setFont(Font.font("Segoe UI", 14));
+        
+        cbEstoque = new ComboBox<>();
+        cbEstoque.getItems().addAll("Todos", "Baixo Estoque (< 10)", "Adequado (>= 10)", "Esgotado (0)");
+        cbEstoque.setValue("Todos");
+        cbEstoque.setStyle("-fx-background-color: #222; -fx-text-fill: white; -fx-border-color: #444; -fx-border-radius: 4px;");
+        cbEstoque.setOnAction(e -> aplicarFiltros());
+
+        filterBox.getChildren().addAll(lblBusca, txtBusca, lblEstoque, cbEstoque);
+
+        // Tabela
+        tabela = new TableView<>();
+        tabela.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
+        TableColumn<Produto, Integer> colId = new TableColumn<>("ID");
+        colId.setCellValueFactory(new PropertyValueFactory<>("idProduto"));
+        colId.setPrefWidth(50);
+        colId.setMaxWidth(80);
+
+        TableColumn<Produto, String> colNome = new TableColumn<>("Nome do Produto");
+        colNome.setCellValueFactory(new PropertyValueFactory<>("nomeProduto"));
+
+        TableColumn<Produto, Integer> colQtd = new TableColumn<>("Quantidade");
+        colQtd.setCellValueFactory(new PropertyValueFactory<>("quantAtual"));
+
+        TableColumn<Produto, Float> colPreco = new TableColumn<>("Valor Unitário (R$)");
+        colPreco.setCellValueFactory(new PropertyValueFactory<>("vlrUnitario"));
+
+        tabela.getColumns().add(colId);
+        tabela.getColumns().add(colNome);
+        tabela.getColumns().add(colQtd);
+        tabela.getColumns().add(colPreco);
+        tabela.setPrefHeight(350);
+        
+        VBox tableCard = new VBox(tabela);
+        tableCard.setStyle("-fx-background-color: transparent; -fx-padding: 10px; -fx-border-color: #333; -fx-border-radius: 8px;");
+
+        carregarDadosBanco();
+
+        Button btnVoltar = new Button("VOLTAR AO MENU");
+        btnVoltar.setPrefHeight(40);
+        btnVoltar.getStyleClass().add("btn-default");
+        btnVoltar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnVoltar));
+        btnVoltar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnVoltar));
+        btnVoltar.setOnAction(e -> Principal.mudarTela(new TelaMenu().getScene()));
+
+        root.getChildren().addAll(lblTitulo, filterBox, tableCard, btnVoltar);
+
+        Scene scene = new Scene(root, 800, 600);
+        scene.getStylesheets().add(getClass().getResource("/view/styles.css").toExternalForm());
+        return scene;
+    }
+
+    private void carregarDadosBanco() {
+        try {
+            Conexao.conectar();
+            List<Produto> lista = new ProdutoDAO(Conexao.conexao).listar();
+            dadosCompletos = FXCollections.observableArrayList(lista);
+            tabela.setItems(dadosCompletos);
+        } catch (SQLException e) {
+            // // e.printStackTrace();
+            dadosCompletos = FXCollections.observableArrayList();
+        } finally {
+            Conexao.desconectar();
+        }
+    }
+
+    private void aplicarFiltros() {
+        if (dadosCompletos == null) return;
+        
+        String textoBusca = txtBusca.getText().toLowerCase();
+        String filtroEstoque = cbEstoque.getValue();
+        
+        ObservableList<Produto> dadosFiltrados = FXCollections.observableArrayList();
+        
+        for (Produto p : dadosCompletos) {
+            boolean nomeMatch = p.getNomeProduto().toLowerCase().contains(textoBusca);
+            
+            boolean estoqueMatch = true;
+            if ("Baixo Estoque (< 10)".equals(filtroEstoque)) {
+                estoqueMatch = p.getQuantAtual() < 10 && p.getQuantAtual() > 0;
+            } else if ("Adequado (>= 10)".equals(filtroEstoque)) {
+                estoqueMatch = p.getQuantAtual() >= 10;
+            } else if ("Esgotado (0)".equals(filtroEstoque)) {
+                estoqueMatch = p.getQuantAtual() == 0;
+            }
+            
+            if (nomeMatch && estoqueMatch) {
+                dadosFiltrados.add(p);
+            }
+        }
+        
+        tabela.setItems(dadosFiltrados);
+    }
+}
+
+/*
+======================================================================
+DOCUMENTAÇÃO DETALHADA (Linha a Linha)
+======================================================================
+Aqui é a tela bônus que o professor pediu! A Tela de Relatório do Inventário. Ela não edita nada, só mostra a tabela de Produtos com um super filtro duplo pra você saber o que tá faltando na cozinha.
+
+Linha 1 a 24: Imports, principalmente das paradas de Listas observáveis do JavaFX (`ObservableList`).
+
+Linha 26: `public class TelaRelatorio {`
+Linha 28 a 31: Nossas variáveis globais: a Tabela, a Lista Completa guardada em memória (pra não bater no banco toda hora que pesquisar), o campo de Texto (Busca) e o ComboBox (Filtro).
+
+Linha 33: `public Scene getScene() {` -> Bora desenhar!
+Linha 34 a 41: VBox raiz com titulo "RELATÓRIO DE INVENTÁRIO" destacado e negrito.
+
+Linha 43 a 66: O nosso mega HBox dos filtros. Ele empilha lado a lado:
+- Um Label e um TextField de busca (Busca Nome).
+- Um Label e um ComboBox de nível de estoque (Todos, Baixo, Adequado, Esgotado).
+- E um detalhe incrível na Linha 54 e 64: a gente atrelou os eventos de digitação (`textProperty().addListener`) e de clique (`setOnAction`) pra acionar a função `aplicarFiltros()`. Ou seja, digitou uma letra, ele já filtra ao vivo!
+
+Linha 68 a 90: Montagem da Tabela.
+Cria a TableView e depois as TableColumns. A gente linka as colunas direto nos atributos da classe `Produto` usando o `PropertyValueFactory`. É muita mágica do Java! Depois empacota a tabela num VBox `tableCard` com bordinha arredondada pra dar aquele visual premium dark mode.
+
+Linha 92: `carregarDadosBanco();` -> A primeira coisa depois de desenhar a tela é buscar os dados.
+
+Linha 94 a 99: O botão de Voltar.
+Linha 101 a 105: Junta tudo no root e joga a Scene pro ar com o nosso amado `styles.css`.
+
+Linha 108: `private void carregarDadosBanco() {` -> Vai no banco.
+Linha 109 a 119: Abre a conexão, manda o DAO `.listar()`, converte a List normal do Java pra uma `ObservableList` do JavaFX e soca na Tabela. E a gente guarda essa lista original no `dadosCompletos` pra usar de base na hora de filtrar! Fecha a conexão no finally.
+
+Linha 122: `private void aplicarFiltros() {` -> A estrela do relatório.
+Linha 123: Se não tem dado, vaza (return).
+Linha 125 e 126: Pega o que o cara digitou em minúsculo (pra bater a pesquisa sem erro) e pega o valor do ComboBox de estoque.
+Linha 128: Cria uma lista VAZIA chamada `dadosFiltrados`. É ela que vai receber as respostas que passarem no teste.
+
+Linha 130: `for (Produto p : dadosCompletos) {` -> Começa a varrer todo mundo da memória.
+Linha 131: Teste 1 (Nome): Vê se o nome contém o texto da busca. (Se a busca tiver vazia, o `.contains("")` sempre retorna verdadeiro!).
+Linha 133 a 140: Teste 2 (Estoque): Bate o texto do combobox num monte de IFs e confere a regra (`< 10`, `>= 10` ou `== 0`).
+
+Linha 142 a 144: Se passou nos DOIS testes (Nome E Estoque), adiciona ele na listinha de aprovados (`dadosFiltrados`).
+Linha 147: Acabou o for? Pega os aprovados e esmaga a tabela com eles (`tabela.setItems(dadosFiltrados)`).
+Linha 149: `}` -> E fim de relatório!
+*/

@@ -1,0 +1,37 @@
+package model;
+
+public class Fornecedor {
+	private int ID_FORNECEDOR;
+	private String nomeFornecedor;
+
+
+//Construtor 	
+	public Fornecedor( String nomeFornecedor) {
+		super();
+		setNomeFornecedor(nomeFornecedor);
+	}
+
+
+//Gets and sets 
+	public int getId_Fornecedor() {
+		return ID_FORNECEDOR;
+	}
+
+	public void setId_Fornecedor(int id_Fornecedor) {
+		this.ID_FORNECEDOR = id_Fornecedor;
+	}
+
+	public String getNomeFornecedor() {
+		return nomeFornecedor;
+	}
+
+	public void setNomeFornecedor(String nomeFornecedor) {
+		this.nomeFornecedor = nomeFornecedor;
+	}
+
+	@Override
+	public String toString() {
+		return this.nomeFornecedor;
+	}
+}
+

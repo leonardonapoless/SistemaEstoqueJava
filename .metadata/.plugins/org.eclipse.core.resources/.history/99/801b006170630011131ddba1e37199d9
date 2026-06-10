@@ -1,0 +1,109 @@
+package view.compras;
+import view.Principal;
+import view.sistema.*;
+
+import view.suporte.*;
+
+import controller.fornecedorController;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import model.Fornecedor;
+
+public class TelaAddFornecedor {
+
+    private TextField tfFornecedor;
+
+    public Scene getScene() {
+        VBox root = new VBox(40);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(50));
+        root.setStyle("-fx-background-color: #121212;");
+
+        Label lblTitulo = new Label("FORNECEDOR");
+        lblTitulo.setFont(Font.font("Segoe UI", 18));
+        lblTitulo.setTextFill(Color.web("#888888"));
+
+        VBox form = new VBox(20);
+        form.setMaxWidth(300);
+        form.setAlignment(Pos.CENTER);
+
+        tfFornecedor = new TextField();
+        tfFornecedor.setPromptText("NOME DO FORNECEDOR");
+        tfFornecedor.setPrefHeight(35);
+        tfFornecedor.setStyle("-fx-background-color: transparent; -fx-text-fill: white; -fx-prompt-text-fill: #333333; -fx-border-color: #333333; -fx-border-width: 0 0 1 0;");
+
+        Button btnAdicionar = new Button("ADICIONAR");
+        btnAdicionar.setMaxWidth(Double.MAX_VALUE);
+        btnAdicionar.setPrefHeight(35);
+        btnAdicionar.getStyleClass().add("btn-default");
+        btnAdicionar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnAdicionar));
+        btnAdicionar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnAdicionar));
+        btnAdicionar.setOnAction(e -> handleFornecedor(form));
+
+        Button btnVoltar = new Button("VOLTAR");
+        btnVoltar.setMaxWidth(Double.MAX_VALUE);
+        btnVoltar.setPrefHeight(35);
+        btnVoltar.getStyleClass().add("btn-default");
+        btnVoltar.setOnMouseEntered(e -> AnimacaoUtils.hoverIn(btnVoltar));
+        btnVoltar.setOnMouseExited(e -> AnimacaoUtils.hoverOut(btnVoltar));
+        btnVoltar.setOnAction(e -> Principal.mudarTela(new TelaMenuAdd().getScene()));
+
+        form.getChildren().addAll(tfFornecedor, btnAdicionar, btnVoltar);
+        root.getChildren().addAll(lblTitulo, form);
+
+        Scene scene = new Scene(root, 800, 600);
+        scene.getStylesheets().add(getClass().getResource("/view/styles.css").toExternalForm());
+        return scene;
+    }
+
+    private void handleFornecedor(VBox form) {
+        if (!tfFornecedor.getText().trim().isEmpty()) {
+            Fornecedor f = new Fornecedor(tfFornecedor.getText().trim());
+            f.setId_Fornecedor(0); 
+            new fornecedorController(f).salvarFornecedor();
+            
+            tfFornecedor.clear();
+        } else {
+            AnimacaoUtils.shakeError(form);
+        }
+    }
+}
+
+/*
+======================================================================
+DOCUMENTAÃ‡ÃƒO DETALHADA (Linha a Linha)
+======================================================================
+
+Linhas 1 a 13: Imports do FX e do Controller/Model de Fornecedor.
+
+Linha 15: `public class TelaAddFornecedor {` -> Nossa telinha.
+Linha 17: `private TextField tfFornecedor;` -> Campo pro nome do fornecedor ficar salvo na memória.
+
+Linha 19: `public Scene getScene() {` -> Monta o cenário.
+Linha 20 a 23: Cria o VBox raiz com espaçamento 40, centralizado, padding e fundo preto `#121212`.
+Linha 25 a 27: Rótulo de título "FORNECEDOR" grandão e cinza escuro.
+
+Linha 29 a 31: VBox do formulário limitadão a 300px pra não ficar feio.
+Linha 33 a 36: Instancia o campo de texto, coloca o prompt "NOME DO FORNECEDOR" e joga aquele CSS maroto da bordinha embaixo.
+
+Linha 38 a 44: Botão de ADICIONAR. Cresce até o talo, bota o estilo base e aciona o `handleFornecedor(form)` quando clicado. Não podemos esquecer dos hovers de levantar o botãozinho.
+Linha 46 a 52: Botão de VOLTAR, mesma coisa, mas volta pro `TelaMenuAdd` usando o `Principal.mudarTela`.
+
+Linha 54 e 55: Empacota o campo de texto e os botões dentro do form, e depois joga o título e o form dentro da raiz.
+Linha 57 a 59: Cria a cena 800x600, linka o nosso `styles.css` salvador da pátria, e retorna o pacote.
+
+Linha 62: `private void handleFornecedor(VBox form) {` -> O que acontece no click.
+Linha 63: Checa se não tá vazio.
+Linha 64 e 65: Cria o model do fornecedor com o nome digitado e ID 0.
+Linha 66: Chama o Controller pra despachar isso pro banco de dados!
+Linha 68: Limpa o campo pra pessoa continuar cadastrando.
+Linha 69 a 71: Else do erro. Se tentou mandar vazio, balança a tela inteira com o `shakeError` sem dó.
+Linha 73: `}` -> Fim da tela de Fornecedor!
+*/

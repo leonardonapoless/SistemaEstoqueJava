@@ -1,0 +1,99 @@
+package model;
+
+import java.sql.Date;
+
+public class Movimentacao {
+	private int id_movimentacao;
+	private int id_Produto;
+	private Date data_movimentacao;
+	private char tipo_movimentacao;
+	private int quantidade;
+	
+	
+//construtor recebendo de outra classe eu tenho que mudar o nome ? id_produto 
+	
+	public Movimentacao(int id_movimentacao, int id_Produto, Date data_movimentacao, char tipo_movimentacao,
+			int quantidade) {
+		super();
+		this.id_movimentacao = id_movimentacao;
+		this.id_Produto = id_Produto;
+		this.data_movimentacao = data_movimentacao;
+		this.tipo_movimentacao = tipo_movimentacao;
+		this.quantidade = quantidade;
+	}
+
+
+	
+//	gets and sets
+
+	public int getId_movimentacao() {
+		return id_movimentacao;
+	}
+
+	public void setId_movimentacao(int id_movimentacao) {
+		this.id_movimentacao = id_movimentacao;
+	}
+
+	public int getId_Produto() {
+		return id_Produto;
+	}
+
+	public void setId_Produto(int id_Produto) {
+		this.id_Produto = id_Produto;
+	}
+
+	public Date getData_movimentacao() {
+		return data_movimentacao;
+	}
+
+	public void setData_movimentacao(Date data_movimentacao) {
+		this.data_movimentacao = data_movimentacao;
+	}
+
+	public char getTipo_movimentacao() {
+		return tipo_movimentacao;
+	}
+
+	public void setTipo_movimentacao(char tipo_movimentacao) {
+		this.tipo_movimentacao = tipo_movimentacao;
+	}
+
+	public int getQuantidade() {
+		return quantidade;
+	}
+
+	public void setQuantidade(int quantidade) {
+		this.quantidade = quantidade;
+	}	
+}
+
+/*
+======================================================================
+DOCUMENTAÇÃO DETALHADA (Linha a Linha)
+======================================================================
+Opa! Chegamos na classe Movimentacao. Essa classe serve pra registrar o histórico de entrada e saída de produtos no estoque.
+
+Linha 1: `package model;` -> Tá na pasta model.
+Linha 3: `import java.sql.Date;` -> A gente importa o tipo Date pra guardar o dia em que a movimentação aconteceu.
+
+Linha 5: `public class Movimentacao {` -> Nossa classe pública.
+
+Linhas 6 a 10: As variáveis privadas (gavetinhas escondidas) da nossa classe:
+- `id_movimentacao`: Código único do registro.
+- `id_Produto`: O ID do produto que foi movimentado (ex: o ID do tomate).
+- `data_movimentacao`: Quando que aconteceu.
+- `tipo_movimentacao`: Se foi entrada ('E') ou saída ('S').
+- `quantidade`: Quantas unidades entraram ou saíram.
+
+Linha 13: `//construtor recebendo de outra classe eu tenho que mudar o nome ? id_produto` -> Um comentário antigo seu com uma dúvida! (A resposta é não, não precisa mudar o nome, o "this" resolve o problema de ter o mesmo nome).
+Linha 15-16: `public Movimentacao(...) {` -> O construtor que recebe todos esses dados quando a gente for registrar um histórico novo.
+Linha 17: `super();` -> Chama o pai Object.
+Linha 18 a 22: `this. ... = ...;` -> Guarda os valores recebidos lá fora dentro das nossas gavetinhas de dentro.
+Linha 23: `}` -> Fim do construtor.
+
+Linha 27: `// gets and sets` -> Como você já sabe, a portinha de acesso.
+Linhas 29 a 67: Vários Getters e Setters! Um par (get e set) pra cada variável que a gente criou lá em cima. Pegar id_movimentacao, mudar id_movimentacao, pegar data, mudar data, e por aí vai. Nada de novo sob o sol aqui!
+
+Linha 69: `}` -> E fim de papo, classe fechada.
+*/
+

@@ -1,0 +1,74 @@
+package model;
+
+import java.sql.Date;
+
+public class Pedido {
+	public int id_Pedidos;
+	public char status_Pedido;
+	public Date data_Pedido;
+	
+	
+	public Pedido(int id_Pedidos, char status_Pedido, Date data_Pedido) {
+		this.id_Pedidos = id_Pedidos;
+		this.data_Pedido = data_Pedido;
+		this.status_Pedido = status_Pedido;
+	}
+
+	public int getId_Pedidos() {
+		return id_Pedidos;
+	}
+
+
+	public void setId_Pedidos(int id_Pedidos) {
+		this.id_Pedidos = id_Pedidos;
+	}
+
+
+	public char getStatus_Pedido() {
+		return status_Pedido;
+	}
+
+
+	public void setStatus_Pedido(char status_Pedido) {
+		this.status_Pedido = status_Pedido;
+	}
+
+
+	public Date getData_Pedido() {
+		return data_Pedido;
+	}
+
+
+	public void setData_Pedido(Date data_Pedido) {
+		this.data_Pedido = data_Pedido;
+	}
+	
+}
+
+/*
+======================================================================
+DOCUMENTAÇÃO DETALHADA (Linha a Linha)
+======================================================================
+Chegamos no Pedido.java! Essa é a classe pai do DetalhePedido. Ela guarda as informações macro de uma compra feita pro nosso estoque de restaurante.
+
+Linha 1: `package model;` -> Mora no pacote model.
+Linha 3: `import java.sql.Date;` -> Import do SQL para o formato de data.
+
+Linha 5: `public class Pedido {` -> Nossa classe pública Pedido.
+
+Linhas 6 a 8: AS VARIÁVEIS AQUI ESTÃO PÚBLICAS (`public`)! Num projeto ideal, a gente sempre deixa como `private` (como fizemos no DetalhePedido) e usa getters e setters pra proteger, mas aqui elas tão como public. De qualquer forma:
+- `id_Pedidos`: O código do pedido (ex: pedido número 150).
+- `status_Pedido`: Como tá o pedido? 'P' (Pendente), 'C' (Confirmado) ou 'E' (Entregue).
+- `data_Pedido`: O dia em que a gente emitiu esse pedido pro fornecedor.
+
+Linha 11: `public Pedido(int id_Pedidos, char status_Pedido, Date data_Pedido) {` -> Esse é o construtor! Pede os três dados básicos do pedido.
+Linhas 12 a 14: O nosso construtor pega os dados que a gente passou no parênteses e salva (associa) nas variáveis da classe usando o `this.`.
+
+Linhas 17 a 44: A gangue dos Getters e Setters! Embora as variáveis estejam públicas (o que tecnicamente nos permitiria alterar elas diretamente), é sempre uma boa prática do Java usar os Getters e Setters.
+- O `getId_Pedidos()` pega o ID.
+- O `setId_Pedidos()` atualiza o ID.
+- E assim vai pra data e pro status. Nada misterioso!
+
+Linha 46: `}` -> E fim da classe Pedido.
+*/
+

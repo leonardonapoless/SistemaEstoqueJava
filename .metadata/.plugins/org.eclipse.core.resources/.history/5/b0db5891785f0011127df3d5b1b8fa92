@@ -1,0 +1,71 @@
+package model;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+
+public class Conexao {
+	// String para usar no PC da faculdade:
+	 private static String Url = "jdbc:sqlserver://10.109.8.9:1433;databaseName=DA123_Exerc_G11;user=DA123_Exerc_G11;password=;encrypt=false;trustServerCertificate=true;loginTimeout=30;";
+	
+//	private static String Url = "jdbc:sqlserver://localhost:1433;databaseName=DA123_Exerc_G11;integratedSecurity=true;encrypt=false;trustServerCertificate=true;loginTimeout=30;";
+
+	public static Connection conexao; // Conecta com o banco
+
+	public static void conectar() { // Efetua a conexao
+		try {
+			// Conexao com o banco
+			conexao = DriverManager.getConnection(Url);
+			// JOptionPane.showMessageDialog(null, "Conexao realizada com sucesso!");
+		} catch (SQLException ex) {
+			ex.printStackTrace();
+		}
+	}
+
+	public static void desconectar() { // Fecha a conexao
+		try {
+			conexao.close(); // Fechar conexao
+			// JOptionPane.showMessageDialog(null, "Conexao fechada com sucesso!");
+		} catch (SQLException ex) {
+			// JOptionPane.showMessageDialog(null, "Erro ao fechar a conexao!\nERRO: " + ex.getMessage());
+		}
+	}
+}
+
+/*
+======================================================================
+DOCUMENTAÇÃO DETALHADA (Linha a Linha)
+======================================================================
+
+Linha 1: `package model;` -> Essa classe também mora no pacote "model".
+Linhas 3 a 5: `import ...` -> A gente traz as ferramentas que o Java precisa pra se comunicar com o banco de dados via JDBC.
+
+Linha 8: `public class Conexao {` -> Criamos a classe pública Conexao, que vai gerenciar nossa ponte com o SQL Server.
+
+Linha 9 e 10: `// String para usar no PC da faculdade:` -> Um comentário que deixamos pra caso a gente precise rodar o código nos PCs da faculdade, com o IP e login de lá.
+
+Linha 12: `private static String Url = "jdbc:sqlserver://localhost:1433;databaseName=DA123_Exerc_G11;integratedSecurity=true;encrypt=false;trustServerCertificate=true;loginTimeout=30;";` 
+-> Essa é a URL de conexão! A gente tá dizendo pro Java: "Fala com o banco local na porta 1433, o nome do banco é DA123_Exerc_G11, usa as credenciais do Windows (integratedSecurity), não esquenta com criptografia e dá um tempo limite de 30 segundos".
+
+Linha 14: `public static Connection conexao;` -> A gente criou uma variável global (estática) pra guardar o "tubo" da conexão aberta.
+
+Linha 16: `public static void conectar() {` -> Esse é o método que a gente chama pra abrir a porta pro banco de dados.
+Linha 17: `try {` -> A gente tenta fazer algo perigoso (conectar no banco), que pode dar erro (exceção).
+Linha 19: `conexao = DriverManager.getConnection(Url);` -> O coração do método! A gente pega o gerenciador de drivers do Java e pede uma conexão usando a URL mágica que a gente configurou ali em cima.
+Linha 20: `// JOptionPane...` -> Tem um código comentado aqui que a gente usava pra avisar na tela se deu certo, mas desativamos pra não ficar chato pulando janela toda hora.
+Linha 21: `} catch (SQLException ex) {` -> Se der ruim lá no try (o banco caiu, senha errada), a gente cai aqui.
+Linha 22: `ex.printStackTrace();` -> A gente manda imprimir no terminal toda a sujeira do erro pra gente saber onde explodiu.
+Linha 23: `}` -> Fechou o catch.
+Linha 24: `}` -> Fechou o método conectar().
+
+Linha 26: `public static void desconectar() {` -> Método pra fechar a porta com o banco de dados (pra não vazar memória).
+Linha 27: `try {` -> De novo, tentar algo que pode falhar.
+Linha 28: `conexao.close();` -> Fechamos o tubo.
+Linha 29: `// JOptionPane...` -> Outro aviso comentado.
+Linha 30: `} catch (SQLException ex) {` -> Se der erro ao fechar.
+Linha 31: `// JOptionPane...` -> Outro comentário que exibia o erro na tela.
+Linha 32: `}` -> Fim do catch.
+Linha 33: `}` -> Fim do método.
+Linha 34: `}` -> Fechamos a classe toda! É isso aí.
+*/

@@ -1,0 +1,82 @@
+-- SCRIPTS DE TESTE BÁSICOS PARA O SISTEMA RANGÃO
+
+-- 1. Inserir alguns dados de Teste (INSERT)
+-- Como as tabelas Categoria e Fornecedor já tem um dado inicial (ID 1), podemos inserir alguns produtos e criar um pedido de teste:
+
+-- Inserir novos produtos
+INSERT INTO PRODUTOS (nome, id_fornecedor, quant_atual, vlr_total, id_categoria) 
+VALUES ('Pizza de Calabresa', 1, 50, 2500.00, 1);
+
+INSERT INTO PRODUTOS (nome, id_fornecedor, quant_atual, vlr_total, id_categoria) 
+VALUES ('Refrigerante 2L', 1, 100, 800.00, 1);
+
+-- Criar um novo Pedido (Status 'A' de Aberto)
+INSERT INTO PEDIDOS (status_pedido, data_pedido) 
+VALUES ('A', GETDATE());
+
+-- Adicionar detalhes do pedido (Supondo que o Pedido seja ID 1 e Produtos sejam 1 e 2)
+INSERT INTO DETALHE_PEDIDO (id_pedido, id_produto, quant_pedido, prec_atual) 
+VALUES (1, 1, 2, 50.00); -- 2 Pizzas a R$ 50 cada
+
+INSERT INTO DETALHE_PEDIDO (id_pedido, id_produto, quant_pedido, prec_atual) 
+VALUES (1, 2, 1, 8.00); -- 1 Refri a R$ 8
+
+
+-- =======================================================
+-- 2. Consultar os Dados (SELECT com JOIN)
+-- Lista todos os produtos mostrando o NOME real da Categoria e Fornecedor
+
+SELECT 
+    p.id_produto, 
+    p.nome AS Produto, 
+    p.quant_atual AS Estoque, 
+    p.vlr_total AS Valor_Total,
+    c.CATEGORIA AS Categoria,
+    f.FORNECEDOR AS Fornecedor
+FROM 
+    PRODUTOS p
+INNER JOIN CATEGORIA c ON p.id_categoria = c.ID_CATEGORIA
+INNER JOIN FORNECEDOR f ON p.id_fornecedor = f.ID_FORNECEDOR;
+
+
+-- =======================================================
+-- 3. Consultar Pedidos e Itens
+-- Ver exatamente o que tem dentro de cada pedido e calcular o subtotal
+
+SELECT 
+    ped.id_pedido,
+    ped.data_pedido,
+    ped.status_pedido,
+    prod.nome AS Produto,
+    det.quant_pedido AS Quantidade,
+    det.prec_atual AS Preco_Unitario,
+    (det.quant_pedido * det.prec_atual) AS Subtotal
+FROM 
+    PEDIDOS ped
+INNER JOIN DETALHE_PEDIDO det ON ped.id_pedido = det.id_pedido
+INNER JOIN PRODUTOS prod ON det.id_produto = prod.id_produto;
+
+
+-- =======================================================
+-- 4. Testar Atualização de Estoque (UPDATE)
+-- Quando uma venda for feita ou mercadoria chegar:
+
+-- Diminuir o estoque da Pizza em 2 unidades
+UPDATE PRODUTOS 
+SET quant_atual = quant_atual - 2 
+WHERE id_produto = 1;
+
+-- Registrar a movimentação de saída (Tipo 'S' = Saída)
+INSERT INTO MOVIMENTACAO (id_produto, tipo_movimentacao, quant_movimentacao, data_movimentacao) 
+VALUES (1, 'S', 2, GETDATE());
+
+
+-- =======================================================
+-- 5. Apagar dados (DELETE)
+-- Se precisar cancelar/excluir um pedido:
+
+-- Excluir os itens do pedido primeiro (devido à Foreign Key)
+DELETE FROM DETALHE_PEDIDO WHERE id_pedido = 1;
+
+-- Depois excluir o pedido principal
+DELETE FROM PEDIDOS WHERE id_pedido = 1;
